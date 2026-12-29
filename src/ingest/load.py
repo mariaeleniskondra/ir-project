@@ -1,9 +1,8 @@
 from elasticsearch import helpers
 
+from config import DOCS_INDEX
 from src.es_client import get_client
 from src.ingest.parser import parse_documents
-
-INDEX = "cf_documents"
 
 MAPPINGS = {
     "properties": {
@@ -18,19 +17,19 @@ MAPPINGS = {
 def main():
     es = get_client()
 
-    if es.indices.exists(index=INDEX):
-        es.indices.delete(index=INDEX)
-    es.indices.create(index=INDEX, mappings=MAPPINGS,
+    if es.indices.exists(index=DOCS_INDEX):
+        es.indices.delete(index=DOCS_INDEX)
+    es.indices.create(index=DOCS_INDEX, mappings=MAPPINGS,
                       settings={"number_of_replicas": 0})
 
     actions = (
-        {"_index": INDEX, "_id": d["doc_id"], "_source": d}
+        {"_index": DOCS_INDEX, "_id": d["doc_id"], "_source": d}
         for d in parse_documents()
     )
     helpers.bulk(es, actions)
-    es.indices.refresh(index=INDEX)
+    es.indices.refresh(index=DOCS_INDEX)
 
-    print("Στην Elasticsearch:", es.count(index=INDEX)["count"])
+    print("Στην Elasticsearch:", es.count(index=DOCS_INDEX)["count"])
 
 
 if __name__ == "__main__":
