@@ -17,3 +17,6 @@ TOP_K = 10
 # Models
 EMBEDDING_MODEL = "sentence-transformers/msmarco-MiniLM-L6-v3"
 LLM_MODEL = "qwen2.5:1.5b"
+
+# Evaluation
+MIN_RELEVANCE = 2
